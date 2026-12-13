@@ -1,0 +1,26 @@
+[project]
+name = "final-big-data"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Gonzalo alba", email = "gonzaloalba006@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.167.0",
+    "joblib>=1.6.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "requests>=2.34.2",
+    "scikit-learn>=1.10.0",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+final-big-data = "final_big_data:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"

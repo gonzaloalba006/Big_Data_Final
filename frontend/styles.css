@@ -1,0 +1,624 @@
+/* ============================================================================
+   ARCHIVO: frontend/styles.css
+   FUNCIÓN: Define el diseño visual, la paleta de colores corporativos,
+            las rejillas adaptables (CSS Grid) y los estados RBAC de la web.
+   ============================================================================ */
+
+/* Variables CSS globales (:root) para reutilizar colores y radios en toda la hoja */
+:root {
+  --bg: #f4f6f9;           /* Fondo gris claro de la página */
+  --surface: #ffffff;      /* Fondo blanco de tarjetas y tablas */
+  --border: #e2e8f0;       /* Color de bordes suaves */
+  --text: #0f172a;         /* Color de texto principal oscuro */
+  --muted: #64748b;        /* Color de textos secundarios */
+  --primary: #0f766e;      /* Color corporativo principal (verde azulado EV) */
+  --primary-dark: #0d5e57; /* Tono más oscuro al pasar el ratón por botones primarios */
+  --accent: #2563eb;       /* Color azul para enlaces e insignias informativas */
+  --success: #16a34a;      /* Verde para confirmaciones y predicciones positivas */
+  --danger: #dc2626;       /* Rojo para borrados, alertas y denegación de permisos */
+  --warning: #d97706;      /* Ámbar para avisos */
+  --header-bg: #0f172a;    /* Fondo oscuro de la barra superior */
+  --radius: 10px;          /* Radio redondeado estándar de tarjetas */
+}
+
+/* Hace que padding y bordes se incluyan en el cálculo de ancho/alto de cualquier elemento */
+* {
+  box-sizing: border-box;
+}
+
+/* Estilos base del cuerpo del documento */
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* Barra superior fija al hacer scroll (position: sticky) */
+.topbar {
+  background: var(--header-bg);
+  color: #f8fafc;
+  border-bottom: 3px solid var(--primary);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* Contenedor interior de la cabecera con distribución horizontal flexible (flexbox) */
+.topbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Bloque de marca (insignia EV + título) */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Insignia cuadrada verde "EV" */
+.brand-badge {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  letter-spacing: 0.04em;
+}
+
+/* Título del proyecto dentro de la barra superior */
+.brand h1 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+/* Subtítulo gris claro debajo del título */
+.subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* Contenedor de los 3 botones de pestañas */
+.nav-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Estilo base de cada botón de pestaña */
+.nav-tab {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 0.48rem 0.85rem;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.15s ease;
+}
+
+/* Efecto visual al pasar el ratón sobre una pestaña */
+.nav-tab:hover {
+  background: #1e293b;
+  color: #fff;
+}
+
+/* Pestaña actualmente seleccionada */
+.nav-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* Contenedor del selector de empleado activo (RBAC) */
+.role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+/* Estilo del desplegable de usuarios en la barra oscura */
+.role-switcher select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 0.38rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+/* Contenedor de las 2 insignias de permiso del rol activo */
+.role-badges {
+  display: flex;
+  gap: 0.3rem;
+}
+
+/* Contenedor central principal de las páginas */
+.container {
+  max-width: 1320px;
+  margin: 1.25rem auto 2.5rem;
+  padding: 0 1.25rem;
+}
+
+/* Todas las páginas empiezan ocultas salvo la que tenga la clase .active */
+.page {
+  display: none;
+}
+
+/* Muestra la página activa */
+.page.active {
+  display: block;
+}
+
+/* Encabezado interno de cada página (título a la izquierda, botón a la derecha) */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+/* Título principal de cada sección */
+.page-header h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.35rem;
+}
+
+/* Subtítulo explicativo debajo del h2 */
+.page-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Rejilla automática de tarjetas KPI en la Página 1 */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Aspecto común de tarjetas KPI y paneles de contenido */
+.kpi-card,
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* Organización vertical interna de cada tarjeta KPI */
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Etiqueta superior en mayúsculas pequeñas de cada KPI */
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Número grande destacado dentro de cada tarjeta KPI */
+.kpi-value {
+  font-size: 1.55rem;
+  color: var(--text);
+}
+
+/* Nota inferior pequeña y línea de atribución */
+.kpi-note,
+.kpi-attribution {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Enlace de atribución a preciotarifaluz.es */
+.kpi-attribution a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Subrayado al pasar el ratón sobre el enlace */
+.kpi-attribution a:hover {
+  text-decoration: underline;
+}
+
+/* Rejilla adaptable de los 4 gráficos Chart.js (2 columnas en escritorio) */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Títulos h3 dentro de las tarjetas */
+.card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+/* Cabecera horizontal dentro de tarjetas con botón o insignia a la derecha */
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+/* Texto secundario atenuado */
+.muted {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+/* Tamaño de letra reducido auxiliar */
+.small {
+  font-size: 0.78rem;
+}
+
+/* Permite desplazamiento horizontal en tablas anchas en pantallas pequeñas */
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* Estilos generales de las tablas de datos */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+/* Relleno y borde inferior de celdas y encabezados */
+th,
+td {
+  text-align: left;
+  padding: 0.58rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Fondo suave para la fila de encabezados de tabla */
+th {
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Resaltado en verde claro para la fila del modelo IA ganador */
+tr.winner-row {
+  background: #ecfdf5;
+  font-weight: 600;
+}
+
+/* Variante más compacta usada en la tabla de desglose del subsidio */
+.compact-table th,
+.compact-table td {
+  padding: 0.42rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+/* Insignia redondeada tipo píldora (estado, permiso, ganador) */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* Variante verde de insignia */
+.badge-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Variante roja de insignia */
+.badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Variante azul de insignia */
+.badge-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* Variante gris oscura para permisos desactivados en la cabecera */
+.badge-muted {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+/* Estilo base de todos los botones */
+.btn {
+  border: none;
+  border-radius: 7px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+/* Botón de acción principal */
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Hover del botón principal */
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+/* Botón secundario gris claro */
+.btn-secondary {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* Hover del botón secundario */
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+/* Botones pequeños dentro de las tablas (Confirmar, Guardar, Eliminar) */
+.btn-sm {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+/* Botón verde de confirmación */
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+/* Botón rojo de eliminación */
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* Disposición en 2 columnas de la Página 2 (formulario + resultados) */
+.predict-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* Disposición en 2 columnas de la Página 3 (tabla de empleados + formulario de alta) */
+.permissions-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;
+  gap: 1rem;
+}
+
+/* En pantallas menores de 960px, todas las rejillas pasan a 1 sola columna */
+@media (max-width: 960px) {
+  .predict-layout,
+  .permissions-layout,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Rejilla de 2 columnas para los 12 campos del formulario de predicción */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Disposición vertical de 1 columna para el formulario de creación de empleados */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Estilo de las etiquetas encima de cada campo de entrada */
+.form-grid label,
+.form-stack label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Estilo unificado de inputs numéricos, textos y desplegables */
+.form-grid input,
+.form-grid select,
+.form-stack input,
+.form-stack select {
+  padding: 0.46rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+/* Alineación horizontal para las etiquetas que acompañan a un checkbox */
+.form-grid label.checkbox-row,
+.form-stack label.checkbox-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+/* Hace que el botón de envío ocupe todo el ancho de las 2 columnas del formulario */
+.form-actions {
+  grid-column: 1 / -1;
+  margin-top: 0.35rem;
+}
+
+/* Fila superior del resultado: veredicto a la izquierda y porcentaje a la derecha */
+.verdict-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Texto grande del veredicto ("Comprará EV" / "No comprará EV") */
+.verdict-text {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+/* Alineación derecha del bloque numérico de probabilidad */
+.prob-box {
+  text-align: right;
+}
+
+/* Porcentaje destacado de probabilidad */
+.prob-pct {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Fondo gris de la barra de progreso de probabilidad */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.7rem 0 1rem;
+}
+
+/* Relleno animado de la barra de progreso */
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.35s ease;
+}
+
+/* Separación visual para las subsecciones de Subsidio y Ahorro dentro de la tarjeta de resultado */
+.sub-section {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Encabezado interno de cada subsección */
+.sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.sub-header h4 {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+/* Rejilla 2x2 de las cifras de ahorro energético */
+.savings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+/* Cajas individuales dentro del bloque de ahorro EV vs gasolina */
+.savings-grid > div {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Destaca en verde suave la tarjeta del ahorro anual estimado */
+.savings-highlight {
+  background: #ecfdf5 !important;
+  border-color: #86efac !important;
+}
+
+/* Banner rojo de advertencia cuando el usuario activo no tiene permiso RBAC */
+.guard-banner {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Desactiva visual e interactivamente una sección bloqueada por falta de permiso */
+.disabled-section {
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Aviso flotante (toast) en la esquina inferior derecha */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: #0f172a;
+  color: #fff;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  z-index: 50;
+  max-width: 380px;
+  font-size: 0.88rem;
+}
+
+/* Toast de error en color rojo */
+.toast.error {
+  background: #991b1b;
+}
+
+/* Toast de éxito en color verde */
+.toast.success {
+  background: #166534;
+}
+
+/* Clase utilitaria para ocultar cualquier elemento */
+.hidden {
+  display: none !important;
+}
+
+/* Alinea los botones de acción dentro de la última columna de las tablas */
+.actions-cell {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}

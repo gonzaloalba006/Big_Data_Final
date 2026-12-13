@@ -1,0 +1,470 @@
+<!-- Declaración estándar HTML5 que indica al navegador la versión de HTML usada -->
+<!DOCTYPE html>
+<!-- Etiqueta raíz del documento HTML; lang="es" indica que el idioma principal es español -->
+<html lang="es">
+<!-- Cabecera del documento: metadatos, título de pestaña, CSS y librerías externas -->
+<head>
+  <!-- Codificación UTF-8 para mostrar correctamente tildes, eñes y símbolos como € -->
+  <meta charset="UTF-8" />
+  <!-- Configuración responsive para que la web se adapte correctamente a pantallas de distinto ancho -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Título que aparece en la pestaña del navegador -->
+  <title>EV Dealership Analytics — Big Data I</title>
+  <!-- Enlace a nuestra hoja de estilos CSS servida por FastAPI desde la ruta /static -->
+  <link rel="stylesheet" href="/static/styles.css" />
+  <!-- Carga de la librería externa Chart.js desde CDN para dibujar los 4 gráficos interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<!-- Cuerpo visible de la aplicación web -->
+<body>
+  <!-- Barra superior fija con marca, pestañas de navegación y selector de rol (RBAC) -->
+  <header class="topbar">
+    <!-- Contenedor interior centrado con ancho máximo -->
+    <div class="topbar-inner">
+      <!-- Bloque izquierdo: logotipo e identificación del proyecto -->
+      <div class="brand">
+        <!-- Insignia cuadrada verde "EV" -->
+        <span class="brand-badge">EV</span>
+        <div>
+          <!-- Título principal en la cabecera -->
+          <h1>Concesionario EV · CRISP-DM</h1>
+          <!-- Subtítulo descriptivo -->
+          <p class="subtitle">Analítica, Predicción de Compra y Control RBAC</p>
+        </div>
+      </div>
+
+      <!-- Barra de navegación con las 3 páginas principales; data-page conecta con el id de cada <section> -->
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <!-- Pestaña 1 (activa por defecto) -> muestra section#page-insights -->
+        <button class="nav-tab active" data-page="insights">1. Insights &amp; Modelo</button>
+        <!-- Pestaña 2 -> muestra section#page-predict -->
+        <button class="nav-tab" data-page="predict">2. Predicción EV</button>
+        <!-- Pestaña 3 -> muestra section#page-permissions -->
+        <button class="nav-tab" data-page="permissions">3. Gestión de Permisos</button>
+      </nav>
+
+      <!-- Selector de empleado activo para probar el sistema RBAC en vivo durante la defensa -->
+      <div class="role-switcher">
+        <!-- Etiqueta asociada al desplegable employeeSelect -->
+        <label for="employeeSelect">Usuario activo:</label>
+        <!-- Desplegable que app.js rellena dinámicamente llamando a GET /api/employees -->
+        <select id="employeeSelect"></select>
+        <!-- Contenedor donde app.js dibuja las 2 etiquetas de permisos (Uso Modelo / Gestión Permisos) -->
+        <div id="roleBadges" class="role-badges"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal que aloja el aviso emergente (toast) y las 3 páginas -->
+  <main class="container">
+    <!-- Notificación emergente (oculta por defecto con class="hidden") para mensajes de éxito o error -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ====================================================================== -->
+    <!-- PÁGINA 1: INSIGHTS DEL MERCADO Y VALIDACIÓN DEL MODELO                 -->
+    <!-- ====================================================================== -->
+    <section id="page-insights" class="page active">
+      <!-- Encabezado de la página 1 con título y botón de recarga manual -->
+      <div class="page-header">
+        <div>
+          <h2>Insights del Mercado EV &amp; Evaluación del Modelo</h2>
+          <p>Métricas agregadas sobre SQLite (668k+ registros) y validación comparativa CRISP-DM.</p>
+        </div>
+        <!-- Botón que vuelve a llamar a GET /api/insights/overview y GET /api/model/metrics -->
+        <button id="refreshInsightsBtn" class="btn btn-secondary">Actualizar datos</button>
+      </div>
+
+      <!-- Rejilla de 4 tarjetas KPI rellenadas dinámicamente por app.js -->
+      <div class="kpi-grid">
+        <!-- Tarjeta KPI 1: Total de registros en la tabla clients y leads confirmados del concesionario -->
+        <article class="kpi-card">
+          <span class="kpi-label">Clientes en Base de Datos</span>
+          <strong id="kpiTotalClients" class="kpi-value">—</strong>
+          <small id="kpiDealershipLeads" class="kpi-note">Leads concesionario: —</small>
+        </article>
+        <!-- Tarjeta KPI 2: Porcentaje global de compra EV y número absoluto de compradores -->
+        <article class="kpi-card">
+          <span class="kpi-label">Tasa de Compra EV</span>
+          <strong id="kpiConversionRate" class="kpi-value">—</strong>
+          <small id="kpiTotalYes" class="kpi-note">Compradores: —</small>
+        </article>
+        <!-- Tarjeta KPI 3: Renta media anual ya desescalada (÷10) y convertida a euros -->
+        <article class="kpi-card">
+          <span class="kpi-label">Renta Media Anual</span>
+          <strong id="kpiAvgIncomeEur" class="kpi-value">—</strong>
+          <small id="kpiAvgIncomeUsd" class="kpi-note">USD: — · Recorrido medio: —</small>
+        </article>
+        <!-- Tarjeta KPI 4: Valores actuales de las dos APIs externas (luz PVPC y cambio USD->EUR) -->
+        <article class="kpi-card">
+          <span class="kpi-label">APIs Externas en Vivo</span>
+          <strong id="kpiElectricity" class="kpi-value">—</strong>
+          <small id="kpiExchangeRate" class="kpi-note">USD→EUR: —</small>
+          <!-- Enlace de atribución requerido por la licencia abierta de preciotarifaluz.es -->
+          <small class="kpi-attribution">
+            <a href="https://preciotarifaluz.es/" target="_blank" rel="noopener noreferrer">Datos: preciotarifaluz.es (Red Eléctrica)</a>
+          </small>
+        </article>
+      </div>
+
+      <!-- Rejilla de 4 lienzos <canvas> donde Chart.js dibuja las gráficas de barras -->
+      <div class="charts-grid">
+        <!-- Gráfico 1: Tasa de compra EV según nivel de conciencia ambiental (1 a 5) -->
+        <article class="card">
+          <h3>Conversión por Conciencia Ambiental (1–5)</h3>
+          <canvas id="chartEnv"></canvas>
+        </article>
+        <!-- Gráfico 2: Comparativa de compra EV con subsidio vs sin subsidio -->
+        <article class="card">
+          <h3>Impacto del Subsidio en la Compra (%)</h3>
+          <canvas id="chartSubsidy"></canvas>
+        </article>
+        <!-- Gráfico 3: Tasa de compra EV por tipo de ciudad (Urban, Suburban, Rural) -->
+        <article class="card">
+          <h3>Conversión por Tipo de Ciudad (%)</h3>
+          <canvas id="chartCity"></canvas>
+        </article>
+        <!-- Gráfico 4: Tasa de compra EV por nivel de ansiedad de autonomía -->
+        <article class="card">
+          <h3>Conversión por Ansiedad de Autonomía (%)</h3>
+          <canvas id="chartAnxiety"></canvas>
+        </article>
+      </div>
+
+      <!-- Tarjeta inferior: tabla comparativa de los 3 modelos de IA validados (models/metrics.json) -->
+      <article class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Validación Comparativa de Modelos (Split Estratificado 80/20)</h3>
+            <!-- Texto resumen con tamaños de train/test rellenado por app.js -->
+            <p id="modelTrainedMeta" class="muted">Cargando métricas de validación...</p>
+          </div>
+          <!-- Insignia verde que destaca el nombre del modelo ganador -->
+          <span id="bestModelBadge" class="badge badge-success">—</span>
+        </div>
+        <!-- Contenedor con scroll horizontal si la pantalla es estrecha -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>ROC-AUC</th>
+                <th>Tiempo (s)</th>
+              </tr>
+            </thead>
+            <!-- Cuerpo de tabla que app.js rellena con las filas de LogisticRegression, HistGradientBoosting y RandomForest -->
+            <tbody id="metricsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- PÁGINA 2: PREDICCIÓN DE COMPRA EV, SUBSIDIO AUTOMÁTICO E HISTORIAL     -->
+    <!-- ====================================================================== -->
+    <section id="page-predict" class="page">
+      <!-- Encabezado con botón para lanzar POST /api/model/retrain -->
+      <div class="page-header">
+        <div>
+          <h2>Predicción de Propensión de Compra EV</h2>
+          <p>El comercial introduce los 12 datos del cliente; el subsidio se calcula automáticamente por regla transparente.</p>
+        </div>
+        <button id="retrainBtn" class="btn btn-secondary">Reentrenar modelo con datos confirmados</button>
+      </div>
+
+      <!-- Banner rojo que se muestra cuando el empleado activo NO tiene permiso can_use_model -->
+      <div id="predictGuardBanner" class="guard-banner hidden">
+        <strong>Acceso restringido:</strong> El usuario seleccionado no tiene permiso de <em>Uso del Modelo Predictivo</em>. Cambia a Gerente o Ventas en el selector superior.
+      </div>
+
+      <!-- Diseño a 2 columnas: izquierda formulario de 12 campos, derecha tarjeta de resultado -->
+      <div id="predictContent" class="predict-layout">
+        <article class="card">
+          <h3>Datos del Cliente (sin campo Subsidio)</h3>
+          <!-- Formulario capturado por app.js para enviar POST /api/predictions -->
+          <form id="predictForm" class="form-grid">
+            <!-- Campo 1: Edad del cliente -->
+            <label>
+              Edad
+              <input type="number" name="Age" min="18" max="100" value="38" required />
+            </label>
+            <!-- Campo 2: Ingresos anuales en dólares reales (la API los convertirá a EUR) -->
+            <label>
+              Ingresos Anuales (USD)
+              <input type="number" name="Annual_Income_USD" min="1000" step="500" value="65000" required />
+            </label>
+            <!-- Campo 3: Recorrido diario en kilómetros reales -->
+            <label>
+              Recorrido Diario (km)
+              <input type="number" name="Daily_Commute_km" min="1" max="500" step="0.5" value="35" required />
+            </label>
+            <!-- Campo 4: Número de coches en propiedad -->
+            <label>
+              Coches en Propiedad
+              <input type="number" name="Number_of_Cars_Owned" min="0" max="10" value="1" required />
+            </label>
+            <!-- Campo 5: Estaciones de carga cerca del domicilio -->
+            <label>
+              Cargadores Cerca de Casa
+              <input type="number" name="Charging_Stations_Near_Home" min="0" max="50" value="4" required />
+            </label>
+            <!-- Campo 6: Estaciones de carga cerca del trabajo -->
+            <label>
+              Cargadores Cerca del Trabajo
+              <input type="number" name="Charging_Stations_Near_Work" min="0" max="50" value="6" required />
+            </label>
+            <!-- Campo 7: Nivel de conciencia ambiental en escala 1-5 -->
+            <label>
+              Conciencia Ambiental (1–5)
+              <select name="Environmental_Concern_Level">
+                <option value="1">1 - Muy baja</option>
+                <option value="2">2 - Baja</option>
+                <option value="3">3 - Media</option>
+                <option value="4">4 - Alta</option>
+                <option value="5" selected>5 - Muy alta</option>
+              </select>
+            </label>
+            <!-- Campo 8: Género -->
+            <label>
+              Género
+              <select name="Gender">
+                <option value="Female" selected>Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <!-- Campo 9: Tipo de ciudad (usado por el modelo y por el criterio 4 del subsidio) -->
+            <label>
+              Tipo de Ciudad
+              <select name="City_Type">
+                <option value="Urban">Urban</option>
+                <option value="Suburban" selected>Suburban</option>
+                <option value="Rural">Rural</option>
+              </select>
+            </label>
+            <!-- Campo 10: Tipo de vehículo actual -->
+            <label>
+              Vehículo Actual
+              <select name="Current_Car_Type">
+                <option value="Sedan" selected>Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Hatchback">Hatchback</option>
+                <option value="Truck">Truck</option>
+              </select>
+            </label>
+            <!-- Campo 11: Si puede instalar punto de recarga en casa -->
+            <label>
+              ¿Carga en Casa Posible?
+              <select name="Home_Charging_Possible">
+                <option value="Yes" selected>Yes</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+            <!-- Campo 12: Nivel de ansiedad por autonomía -->
+            <label>
+              Ansiedad de Autonomía
+              <select name="Range_Anxiety_Level">
+                <option value="Low" selected>Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </label>
+
+            <!-- Botón de envío del formulario -->
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Calcular Subsidio y Predecir Compra</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Columna derecha: panel que muestra el veredicto de la IA, el desglose 0-5 del subsidio y el ahorro anual -->
+        <div class="predict-results-col">
+          <article id="predictionResultCard" class="card">
+            <h3>Resultado de la Predicción</h3>
+            <!-- Texto inicial visible hasta que se ejecute la primera predicción -->
+            <p class="muted" id="predictionPlaceholder">Rellena el formulario y pulsa "Calcular Subsidio y Predecir Compra" para ver el análisis.</p>
+            <!-- Contenedor oculto inicialmente hasta recibir respuesta de POST /api/predictions -->
+            <div id="predictionResultBody" class="hidden">
+              <!-- Fila superior: veredicto Sí/No y porcentaje de probabilidad -->
+              <div class="verdict-row">
+                <div>
+                  <span class="kpi-label">Decisión del Modelo (<span id="resModelName">—</span>)</span>
+                  <div id="resVerdict" class="verdict-text">—</div>
+                </div>
+                <div class="prob-box">
+                  <span id="resProbPct" class="prob-pct">—</span>
+                  <small>Probabilidad de compra</small>
+                </div>
+              </div>
+              <!-- Barra visual de progreso proporcional a la probabilidad de compra -->
+              <div class="progress-track">
+                <div id="resProbBar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+
+              <!-- Subbloque 1: tabla transparente de los 4 criterios de subsidio (0 a 5 puntos) -->
+              <div class="sub-section">
+                <div class="sub-header">
+                  <h4>Regla Transparente de Subsidio</h4>
+                  <span id="resSubsidyBadge" class="badge">—</span>
+                </div>
+                <table class="compact-table">
+                  <thead>
+                    <tr>
+                      <th>Criterio</th>
+                      <th>Detalle</th>
+                      <th>Pts</th>
+                    </tr>
+                  </thead>
+                  <!-- Filas rellenadas por app.js con el array subsidy.breakdown -->
+                  <tbody id="resSubsidyBreakdown"></tbody>
+                </table>
+              </div>
+
+              <!-- Subbloque 2: enriquecimiento financiero (renta EUR y comparativa anual EV vs gasolina) -->
+              <div class="sub-section">
+                <div class="sub-header">
+                  <h4>Enriquecimiento API: EV vs. Gasolina</h4>
+                  <span id="resApiSources" class="muted small"></span>
+                </div>
+                <div class="savings-grid">
+                  <div>
+                    <span class="kpi-label">Renta Convertida</span>
+                    <strong id="resIncomeEur">—</strong>
+                  </div>
+                  <div>
+                    <span class="kpi-label">Coste Anual EV</span>
+                    <strong id="resEvCost">—</strong>
+                  </div>
+                  <div>
+                    <span class="kpi-label">Coste Anual Gasolina</span>
+                    <strong id="resGasCost">—</strong>
+                  </div>
+                  <div class="savings-highlight">
+                    <span class="kpi-label">Ahorro Anual Estimado</span>
+                    <strong id="resSavingsEur">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Tarjeta inferior de Página 2: tabla historial de predicciones con botones PATCH (Confirmar) y DELETE -->
+      <article class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Historial de Predicciones &amp; Confirmación de Leads</h3>
+            <p class="muted">Confirma si el cliente compró finalmente el EV para persistirlo en SQLite y usarlo al reentrenar.</p>
+          </div>
+          <button id="refreshPredictionsBtn" class="btn btn-secondary">Actualizar historial</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Empleado</th>
+                <th>Predicción</th>
+                <th>Prob. Sí</th>
+                <th>Subsidio</th>
+                <th>Ahorro/año</th>
+                <th>Resultado Real</th>
+                <th>Acciones CRUD</th>
+              </tr>
+            </thead>
+            <!-- Filas rellenadas por app.js llamando a GET /api/predictions -->
+            <tbody id="predictionsTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- PÁGINA 3: GESTIÓN DE PERMISOS DE EMPLEADOS (RBAC - CRUD COMPLETO)      -->
+    <!-- ====================================================================== -->
+    <section id="page-permissions" class="page">
+      <div class="page-header">
+        <div>
+          <h2>Gestión de Permisos de Empleados (RBAC)</h2>
+          <p>Administrado exclusivamente por Gerencia y Responsable de RRHH.</p>
+        </div>
+        <button id="refreshEmployeesBtn" class="btn btn-secondary">Recargar empleados</button>
+      </div>
+
+      <!-- Banner rojo visible cuando el usuario activo NO tiene can_manage_permissions -->
+      <div id="permissionsGuardBanner" class="guard-banner hidden">
+        <strong>Acceso restringido:</strong> El usuario seleccionado no tiene permiso de <em>Gestión de Permisos</em>. Cambia a Gerente o RRHH en el selector superior.
+      </div>
+
+      <!-- Diseño a 2 columnas: izquierda tabla editable (PUT/DELETE), derecha formulario de alta (POST) -->
+      <div id="permissionsContent" class="permissions-layout">
+        <article class="card">
+          <h3>Plantilla y Permisos del Concesionario</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Nombre</th>
+                  <th>Departamento</th>
+                  <th>Puesto</th>
+                  <th>Uso Modelo</th>
+                  <th>Gestión Permisos</th>
+                  <th>Activo</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <!-- Filas generadas dinámicamente por app.js con checkboxes editables -->
+              <tbody id="employeesTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Formulario para dar de alta un nuevo empleado llamando a POST /api/employees -->
+        <article class="card">
+          <h3>Dar de Alta Nuevo Empleado</h3>
+          <form id="createEmployeeForm" class="form-stack">
+            <label>
+              Código Empleado
+              <input type="text" name="employee_code" placeholder="Ej. VEN-002" required />
+            </label>
+            <label>
+              Nombre Completo
+              <input type="text" name="full_name" placeholder="Ej. Marta Sánchez" required />
+            </label>
+            <label>
+              Departamento
+              <select name="department">
+                <option value="Ventas">Ventas</option>
+                <option value="Gerencia">Gerencia</option>
+                <option value="RRHH">RRHH</option>
+                <option value="Taller">Taller</option>
+              </select>
+            </label>
+            <label>
+              Puesto / Rol
+              <input type="text" name="role" placeholder="Ej. Comercial" required />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" name="can_use_model" checked />
+              <span>Permitir uso del modelo predictivo</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" name="can_manage_permissions" />
+              <span>Permitir gestión de permisos</span>
+            </label>
+            <button type="submit" class="btn btn-primary">Crear Empleado</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Carga del archivo JavaScript principal que da interactividad a toda la interfaz -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

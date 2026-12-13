@@ -1,0 +1,79 @@
+{
+  "trained_at": "2026-12-13T11:25:05.862749+00:00",
+  "total_rows": 668665,
+  "n_train": 534932,
+  "n_test": 133733,
+  "positive_rate_pct": 17.46,
+  "best_model": "HistGradientBoosting",
+  "feature_columns": [
+    "Age",
+    "Annual_Income_USD",
+    "Daily_Commute_km",
+    "Number_of_Cars_Owned",
+    "Charging_Stations_Near_Home",
+    "Charging_Stations_Near_Work",
+    "Environmental_Concern_Level",
+    "Gender",
+    "City_Type",
+    "Current_Car_Type",
+    "Home_Charging_Possible",
+    "Subsidy_Available",
+    "Range_Anxiety_Level"
+  ],
+  "models": {
+    "LogisticRegression": {
+      "accuracy": 0.8314,
+      "precision": 0.5096,
+      "recall": 0.916,
+      "f1": 0.6549,
+      "roc_auc": 0.9293,
+      "confusion_matrix": [
+        [
+          89792,
+          20585
+        ],
+        [
+          1962,
+          21394
+        ]
+      ],
+      "train_time_sec": 20.4
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.8523,
+      "precision": 0.5461,
+      "recall": 0.9127,
+      "f1": 0.6833,
+      "roc_auc": 0.9409,
+      "confusion_matrix": [
+        [
+          92656,
+          17721
+        ],
+        [
+          2038,
+          21318
+        ]
+      ],
+      "train_time_sec": 1.87
+    },
+    "RandomForest": {
+      "accuracy": 0.8402,
+      "precision": 0.524,
+      "recall": 0.9247,
+      "f1": 0.669,
+      "roc_auc": 0.938,
+      "confusion_matrix": [
+        [
+          90761,
+          19616
+        ],
+        [
+          1759,
+          21597
+        ]
+      ],
+      "train_time_sec": 4.14
+    }
+  }
+}
