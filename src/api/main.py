@@ -1,7 +1,7 @@
 # ==============================================================================
 # ARCHIVO: src/api/main.py
 # FUNCIÓN: Servidor web y API REST principal del concesionario EV con FastAPI.
-#          Sigue el estilo de los Talleres 4, 6 y 7: clases BaseModel de Pydantic,
+#         clases BaseModel de Pydantic,
 #          funciones asíncronas (async def) y peticiones GET, POST, PUT, PATCH y DELETE.
 # ==============================================================================
 
@@ -56,7 +56,7 @@ if os.path.exists("frontend"):
 
 
 # ==============================================================================
-# CLASES BASEMODEL DE PYDANTIC (COMO EN TALLER 6)
+# CLASES BASEMODEL DE PYDANTIC
 # Definimos moldes (clases que heredan de BaseModel) para que FastAPI valide
 # automáticamente los datos JSON recibidos en las peticiones POST, PUT y PATCH.
 # ==============================================================================
@@ -136,7 +136,6 @@ class ConfirmarCompra(BaseModel):
 
 # Definimos la función 'fila_a_empleado' que transforma una fila de SQLite (sqlite3.Row) en un diccionario limpio
 def fila_a_empleado(fila):
-    # Docstring explicativo
     """Convierte una fila de SQLite en un diccionario fácil de devolver en JSON."""
     # Devolvemos un diccionario convirtiendo los enteros 0/1 de SQLite a booleanos True/False con 'bool()'
     return {
@@ -155,7 +154,6 @@ def fila_a_empleado(fila):
 # Definimos la función 'comprobar_permiso' que implementa el control de acceso por roles (RBAC)
 # Recibe el código del empleado enviado en la cabecera HTTP y el tipo de permiso necesario ('modelo' o 'permisos')
 def comprobar_permiso(codigo_empleado: Optional[str], permiso_necesario: str):
-    # Docstring explicativo
     """Verifica que el empleado exista, esté activo y tenga el permiso requerido."""
     # Si la cabecera llegó vacía o no se envió, lanzamos (raise) una instancia de HTTPException con error 401 (No autorizado)
     if not codigo_empleado:
